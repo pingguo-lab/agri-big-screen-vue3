@@ -38,11 +38,12 @@ axios.interceptors.request.use(
  */
 
 export function postRequest(url, params) {
-  // axios 本身返回 Promise，这里多包一层 new Promise 属于冗余：
-  // 成功时 resolve(res)、失败时 reject(err) 与直接 return 完全等价，
-  // 而且多包一层只会多一个微任务、多一层调用栈（报错时栈更深）。
+  // axios 本身返回 Promise，外面再包一层 new Promise 是冗余的
   return axios.post(url, params);
 }
+
+
+
 
 /**
  * @description GET请求封装
@@ -55,8 +56,7 @@ export function postRequest(url, params) {
  *     console.log('请求成功')}).catch(err => {console.log(err)})
  */
 export function getRequest(url, params) {
-  // 这里同样不需要 new Promise：.then / .catch 直接返回的就是 Promise，
-  // 用 return 把结果"流"出去即可（注意 catch 里要把错误继续抛出去，不能吞掉）。
+  // 同理：.then/.catch 返回的就是 Promise，直接用 return 把结果流出去
   return axios
     .get(url, { params: params })
     .then((res) => {
