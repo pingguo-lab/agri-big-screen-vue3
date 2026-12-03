@@ -22,30 +22,19 @@
   </div>
 </template>
 
-<script>
+<script setup>
 /**
  * 大屏公共骨架（三段式布局）
- * 把 16 个 ScreenPage 里重复的 .page / .page-top / .left / .center / .right / .page-bottom
- * 收成一个组件，页面只负责往里塞内容。
- *
  * 用法：
- *   <BigScreen title="井冈山黄桃种植可视化大屏">
- *     <template #left>...</template>
- *     <template #center>...</template>
- *     <template #right>...</template>
- *     <template #bottom-left>...</template>
- *     <template #bottom-center>...</template>
- *     <template #bottom-right>...</template>
+ *   <BigScreen title="xxx">
+ *     <template #left>…</template> … <template #bottom-right>…</template>
  *   </BigScreen>
  */
-export default {
-  name: "BigScreen",
-  props: {
-    title: { type: String, default: "" },
-    // 允许个别页面微调顶部高度（例如奉新页原来是 height: 4%）
-    topStyle: { type: [Object, String], default: () => ({}) },
-  },
-};
+defineProps({
+  title: { type: String, default: "" },
+  // 允许个别页面微调顶部高度（例如奉新页原来是 height: 4%）
+  topStyle: { type: [Object, String], default: () => ({}) },
+});
 </script>
 
 <style>

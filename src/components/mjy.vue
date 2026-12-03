@@ -2,18 +2,14 @@
   <SiteCard v-bind="config" />
 </template>
 
-<script>
+<script setup>
 import SiteCard from "./SiteCard.vue";
 import mapData from "../assets/js/shangrao.json";
 import img1 from "../assets/images/mjy1.webp";
 import img2 from "../assets/images/mjy2.webp";
 
-export default {
-  name: "SiteCard_mjy",
-  components: { SiteCard },
-  data() {
-    return {
-      config: {
+// 组合式：配置对象不需要放进 data()，直接在 setup 作用域里定义即可
+const config = {
         title: "上饶马家柚",
         to: "/mjy",
         mapKey: "shangrao",
@@ -26,8 +22,5 @@ export default {
         "柚惑难挡，上饶马家柚，每一口都是自然的馈赠，每一颗都是甜蜜的宝藏。",
         ],
         images: [img1, img2],
-      },
-    };
-  },
-};
+      };
 </script>

@@ -1,96 +1,40 @@
 <template>
   <div class="home-container">
-    <!-- 头部  height="80px" solid #eee-->
     <div id="example1" class="header-container">
-      <div class="project-name">
-        智慧农业采集信息展示系统
-      </div>
+      <div class="project-name">智慧农业采集信息展示系统</div>
     </div>
     <div class="menu">
-      <div class="item">
-        <yongxinLarge />
-      </div>
-      <!-- <div class="item">
-        <farmLand />
-      </div> -->
-      <div class="item">
-        <ganzhouOrange />
-      </div>
-      <div class="item">
-        <jinggangShan />
-      </div>
-      <!-- <div class="item">
-        <yibinPlum />
-      </div> -->
-      <div class="item">
-        <XinjianEcoGarden />
-      </div>
-      <div class="item">
-        <Shanggao />
-      </div>
-      <div class="item">
-        <Fengxin></Fengxin>
-      </div>
-      <div class="item">
-        <yuganFish />
-      </div>
-      <!-- <div class="item">
-        <yuganAqua />
-      </div> -->
-      <!-- <div  class="item">
-        <xiaofuchaye/>
-      </div> -->
-      
-      <div  class="item">
-        <mjy/>
-      </div>
+      <div class="item"><yongxinLarge /></div>
+      <div class="item"><ganzhouOrange /></div>
+      <div class="item"><jinggangShan /></div>
+      <div class="item"><XinjianEcoGarden /></div>
+      <div class="item"><Shanggao /></div>
+      <div class="item"><Fengxin /></div>
+      <div class="item"><yuganFish /></div>
+      <div class="item"><mjy /></div>
       <!-- 保证每排 4 个组件，如果不符，此处的数字 -->
       <div class="item" v-for="(o, i) in 2" :key="i"></div>
     </div>
     <div class="copyright">
       <div class="icp">
         <a href="https://beian.miit.gov.cn" target="_blank" rel="nofollow">
-          <p>
-            赣ICP备2021011411号-1
-          </p>
+          <p>赣ICP备2021011411号-1</p>
         </a>
       </div>
     </div>
   </div>
 </template>
 
-<script>
+<script setup>
+// <script setup> 里 import 的组件会自动注册，不需要 components 选项
 import yongxinLarge from "../components/yongxinLarge";
-//import farmLand from "../components/farmLand";
 import ganzhouOrange from "../components/ganzhouOrange";
 import jinggangShan from "../components/jinggangShan";
-//import yibinPlum from "../components/yibinPlum";
 import XinjianEcoGarden from "../components/xinjianEcoGarden.vue";
 import Shanggao from "../components/shanggao.vue";
 import Fengxin from "../components/fengxin.vue";
 import yuganFish from "../components/yuganFish.vue";
-//import yuganAqua from "../components/yuganAqua.vue";
-//import xiaofuchaye from "../components/xiaofuchaye.vue";
 import mjy from "../components/mjy.vue";
-/**       ↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘↘
- * !!!!! ⚠ 保证每排 4 个组件，如果不符，修改上方 v-for 中的数字 ⚠ !!!!
- **/
-export default {
-  components: {
-    yongxinLarge,
-   // farmLand,
-    ganzhouOrange,
-    jinggangShan,
-    //yibinPlum,
-    XinjianEcoGarden,
-    Shanggao,
-    Fengxin,
-    yuganFish,
-    //yuganAqua,
-    //xiaofuchaye,
-    mjy,
-  },
-};
 </script>
 
 <style lang="less" scoped>

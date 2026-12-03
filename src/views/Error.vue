@@ -7,8 +7,8 @@
   </div>
 </template>
 
-<script>
-export default {};
+<script setup>
+// 纯展示页面，没有逻辑
 </script>
 
 <style lang="less" scoped>

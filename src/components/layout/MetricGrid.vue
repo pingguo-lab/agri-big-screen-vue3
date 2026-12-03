@@ -15,32 +15,23 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { computed } from "vue";
+
 /**
- * 实时指标栅格
- * 把原来 10 个手写的 .wrap-item 块（每个 6 行 HTML）收成配置数组：
- *
- *   <MetricGrid :items="[
- *     { icon: waterIcon, value: allRainfall, unit: 'mm', label: '总雨量' },
- *     ...
- *   ]" />
- *
- * 默认每行 5 个（与原布局一致），可以通过 per-row 调整。
+ * 实时指标栅格：把 10 个手写的 .wrap-item 收成配置数组
+ *   <MetricGrid :items="[{ icon, value, unit, label }, …]" />
  */
-export default {
-  name: "MetricGrid",
-  props: {
-    items: { type: Array, default: () => [] },
-    perRow: { type: Number, default: 5 },
-  },
-  computed: {
-    rows() {
-      const out = [];
-      for (let i = 0; i < this.items.length; i += this.perRow) {
-        out.push(this.items.slice(i, i + this.perRow));
-      }
-      return out;
-    },
-  },
-};
+const props = defineProps({
+  items: { type: Array, default: () => [] },
+  perRow: { type: Number, default: 5 },
+});
+
+const rows = computed(() => {
+  const out = [];
+  for (let i = 0; i < props.items.length; i += props.perRow) {
+    out.push(props.items.slice(i, i + props.perRow));
+  }
+  return out;
+});
 </script>

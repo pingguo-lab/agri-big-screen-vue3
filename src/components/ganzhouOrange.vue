@@ -2,18 +2,14 @@
   <SiteCard v-bind="config" />
 </template>
 
-<script>
+<script setup>
 import SiteCard from "./SiteCard.vue";
 import mapData from "../assets/js/ganzhou.json";
 import img1 from "../assets/images/muer1.webp";
 import img2 from "../assets/images/muer2.webp";
 
-export default {
-  name: "SiteCard_ganzhouOrange",
-  components: { SiteCard },
-  data() {
-    return {
-      config: {
+// 组合式：配置对象不需要放进 data()，直接在 setup 作用域里定义即可
+const config = {
         title: "赣州木耳",
         to: "/ganzhou",
         mapKey: "ganzhou",
@@ -26,8 +22,5 @@ export default {
         "赣州木耳兼具脆嫩爽滑口感与高食用价值，富含膳食纤维、铁、木耳多糖等。",
         ],
         images: [img1, img2],
-      },
-    };
-  },
-};
+      };
 </script>

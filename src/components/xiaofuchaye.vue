@@ -2,18 +2,14 @@
   <SiteCard v-bind="config" />
 </template>
 
-<script>
+<script setup>
 import SiteCard from "./SiteCard.vue";
 import mapData from "../assets/js/shangrao.json";
 import img1 from "../assets/images/tea-2657300_1920.jpg";
 import img2 from "../assets/images/chayebg.jpg";
 
-export default {
-  name: "SiteCard_xiaofuchaye",
-  components: { SiteCard },
-  data() {
-    return {
-      config: {
+// 组合式：配置对象不需要放进 data()，直接在 setup 作用域里定义即可
+const config = {
         title: "小富茶叶",
         to: "/xiaofuchaye",
         mapKey: "shangrao",
@@ -26,8 +22,5 @@ export default {
         "提神醒脑、利尿消肿、健胃养胃，富含抗氧化物质和营养成分，有助于保持身体健康和抵抗疾病。",
         ],
         images: [img1, img2],
-      },
-    };
-  },
-};
+      };
 </script>

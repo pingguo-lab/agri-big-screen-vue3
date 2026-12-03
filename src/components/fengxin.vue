@@ -2,18 +2,14 @@
   <SiteCard v-bind="config" />
 </template>
 
-<script>
+<script setup>
 import SiteCard from "./SiteCard.vue";
 import mapData from "../assets/js/shanggao.json";
 import img1 from "../assets/images/mht.webp";
 import img2 from "../assets/images/mht1.webp";
 
-export default {
-  name: "SiteCard_fengxin",
-  components: { SiteCard },
-  data() {
-    return {
-      config: {
+// 组合式：配置对象不需要放进 data()，直接在 setup 作用域里定义即可
+const config = {
         title: "奉新猕猴桃",
         to: "/fengNav",
         mapKey: "fengxin",
@@ -26,8 +22,5 @@ export default {
         "现在，奉新猕猴桃已经成为江西省的重要特色农产品，远销国内外市场，备受消费者和市场的青睐。",
         ],
         images: [img1, img2],
-      },
-    };
-  },
-};
+      };
 </script>

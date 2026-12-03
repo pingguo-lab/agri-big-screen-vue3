@@ -2,18 +2,14 @@
   <SiteCard v-bind="config" />
 </template>
 
-<script>
+<script setup>
 import SiteCard from "./SiteCard.vue";
 import mapData from "../assets/js/shangrao.json";
 import img1 from "../assets/images/fish3.webp";
 import img2 from "../assets/images/fish4.webp";
 
-export default {
-  name: "SiteCard_yuganFish",
-  components: { SiteCard },
-  data() {
-    return {
-      config: {
+// 组合式：配置对象不需要放进 data()，直接在 setup 作用域里定义即可
+const config = {
         title: "余干鱼塘",
         to: "/yuganFish",
         mapKey: "shangrao",
@@ -26,8 +22,5 @@ export default {
         "在渔民们悉心照料下，这些鱼类生长茁壮，肉质鲜美。每一道菜肴都散发着鲜香诱人的味道，让您流连忘返。",
         ],
         images: [img1, img2],
-      },
-    };
-  },
-};
+      };
 </script>

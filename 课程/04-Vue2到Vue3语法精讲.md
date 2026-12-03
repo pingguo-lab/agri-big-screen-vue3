@@ -1,25 +1,24 @@
-# 第 04 课 · Vue 2 → Vue 3 语法精讲
+# 第 04 课（Vue 3 版）· Vue 2 → Vue 3 语法精讲
 
-> 全部例子的"改前 / 改后"都来自本项目的真实代码，可以直接在 VS Code 里对照看。
-> 对应的迁移成品：`D:\projects\jinggangshan-vue3`
+> 例子的"改前 / 改后"全部来自本项目真实代码，可在 `D:\projects\jinggangshan-vue3` 对照查看。
+> 本课目标不是背 API，而是理解**三个根上的变化**，剩下都是查表。
 
 ---
 
 ## 一、先理解"根"上的三个变化
 
-语法差异都是这三个变化的表象。**先懂这三个，剩下的都是查表。**
+语法差异都是这三个变化的表象。
 
-### 1.1 从"全局构造函数"到"应用实例"
+### 1.1 全局构造函数 → 应用实例
 
 ```js
-// Vue 2：全局只有一个 Vue，所有配置都挂在它身上（全局污染）
+// Vue 2：全局只有一个 Vue，配置挂在它身上（全局污染）
 import Vue from "vue";
 Vue.use(ElementUI);
 Vue.prototype.$get = getRequest;
-
 new Vue({ router, store, render: (h) => h(App) }).$mount("#app");
 
-// Vue 3：每个应用是一个独立实例
+// Vue 3：每个应用一个独立实例
 import { createApp } from "vue";
 const app = createApp(App);
 app.use(ElementPlus);
@@ -27,316 +26,217 @@ app.config.globalProperties.$get = getRequest;
 app.mount("#app");
 ```
 
-**为什么要改**：Vue 2 里你在一个页面改了 `Vue.prototype`，全站都受影响；也不能在同一页面里跑两个配置不同的 Vue 应用
-（微前端、组件库演示场景就会撞车）。Vue 3 把"配置"收进实例，互不干扰。
+为什么改：Vue 2 里一个页面改了 `Vue.prototype`，全站都受影响；同一页面也不能跑两个配置不同的应用。
+Vue 3 把配置收进实例，互不干扰。
 
-### 1.2 从"选项式 API"到"可选的组合式 API"
+### 1.2 选项式 API **没有**被废弃
 
-```js
-// 选项式（本项目 100% 都是这种）：按"类型"分块
-export default {
-  data() { return { a: 1 } },
-  computed: { b() { return this.a + 1 } },
-  mounted() { ... },
-  methods: { fn() {} },
-};
+本项目 100% 仍是选项式（`data / methods / mounted`），迁移时**一行写法都没改**，只改了钩子名。
 
-// 组合式（Vue 3 新增，可选）：按"功能"分块
-import { ref, computed, onMounted } from "vue";
-const a = ref(1);
-const b = computed(() => a.value + 1);
-onMounted(() => {});
-function fn() {}
-```
+> "Vue 3 = 组合式 API" 是误解。组合式是**可选**的，迁移第一原则是**能不动就不动**。
 
-**关键认知**：Vue 3 **没有废弃**选项式 API。本项目迁移时**一行没改写法**，只改了钩子名。
-所以"Vue3 = 组合式"是误解；迁移的第一原则是**能不动就不动**。
-
-### 1.3 响应式：`defineProperty` → `Proxy`（这条会咬人）
+### 1.3 响应式：`defineProperty` → `Proxy`（会咬人的一条）
 
 | | Vue 2 | Vue 3 |
 |---|---|---|
 | 实现 | `Object.defineProperty` | `Proxy` |
-| 新增属性 | ❌ 检测不到，必须 `$set` | ✅ 直接赋值即可 |
-| 删除属性 | ❌ 必须 `$delete` | ✅ `delete` 即可 |
+| 新增属性 | ❌ 检测不到，必须 `$set` | ✅ 直接赋值 |
+| 删除属性 | ❌ 必须 `$delete` | ✅ `delete` |
 | 数组下标 | ❌ 检测不到 | ✅ 可以 |
-| 代价 | —— | **对象会被"包一层"，class 实例也不例外** |
+| 代价 | —— | **对象会被包一层，class 实例也不例外** |
 
-最后一行就是本项目 `/fish` 页面报错的根因，第三节详讲。
+最后一行就是本项目两个 bug 的根因（第五节详讲）。
 
 ---
 
-## 二、逐条对照（12 条）
+## 二、12 条语法对照（速查）
 
-### 2.1 入口
+| # | Vue 2 | Vue 3 | 本项目处理 |
+|---|---|---|---|
+| 1 | `new Vue({...}).$mount()` | `createApp(App).use(...).mount()` | 入口重写 |
+| 2 | `Vue.prototype.$x` | `app.config.globalProperties.$x` | 7 个方法 |
+| 3 | `Vue.use(插件)` | `app.use(插件)` | ElementPlus 等 |
+| 4 | `Vue.use(组件)` | `app.component("x", 组件)` | 20 处 |
+| 5 | `new VueRouter({mode:"hash"})` | `createRouter({history: createWebHashHistory()})` | 路由重写 |
+| 6 | `new Vuex.Store({...})` | `createStore({...})` | 换一个词 |
+| 7 | `beforeDestroy` / `destroyed` | `beforeUnmount` / `unmounted` | 26 处 |
+| 8 | `slot="footer"` | `<template #footer>` | 3 处 el-dialog |
+| 9 | `:visible.sync="x"` | `v-model="x"` | 3 处 |
+| 10 | `$set(obj, k, v)` | `obj[k] = v` | 4 处 |
+| 11 | 单根节点 | 允许多根（Fragment） | 未使用 |
+| 12 | `v-model` 默认 prop `value` | 默认 `modelValue` | 仅 element 组件，未受影响 |
 
-| | 代码 |
-|---|---|
-| Vue 2 | `new Vue({ router, store, render: h => h(App) }).$mount("#app")` |
-| Vue 3 | `createApp(App).use(router).use(store).mount("#app")` |
+### 要展开的三条
 
-`render: (h) => h(App)` 不再需要 —— `createApp` 的第一个参数就是根组件。
-
-### 2.2 全局属性（`Vue.prototype` → `app.config.globalProperties`）
+**① 入口（第 1~4 条一起看）**
 
 ```js
 // Vue 2
-Vue.prototype.$echarts = echarts;
+import Vue from "vue";
+Vue.use(ElementUI);
+Vue.use(borderBox8);          // 给"组件"装插件
 Vue.prototype.$get = getRequest;
+new Vue({ router, store, render: (h) => h(App) }).$mount("#app");
 
 // Vue 3
-app.config.globalProperties.$echarts = echarts;
+import { createApp } from "vue";
+const app = createApp(App);
+app.use(ElementPlus);                                  // 插件
+app.component("dv-border-box-8", BorderBox8);          // 组件必须用 component
 app.config.globalProperties.$get = getRequest;
+app.mount("#app");
 ```
 
-**模板里的写法完全不变**：`this.$get(...)` 照旧，因为最终还是挂在实例上。
-
-### 2.3 插件注册
-
-```js
-Vue.use(ElementUI)        →  app.use(ElementPlus)
-```
-
-⚠️ 但 **`Vue.use(某个组件)` 这种"给组件装插件"的用法没了**。
-本项目 11 个文件里写着 `Vue.use(borderBox8)`（data-view 的组件），Vue 3 下必须换成：
-
-```js
-// Vue 2
-Vue.use(borderBox8).use(borderBox12);
-
-// Vue 3（main.js 里统一注册）
-app.component("dv-border-box-8", borderBox8);
-app.component("dv-border-box-12", borderBox12);
-```
-
-### 2.4 路由
-
-```js
-// Vue 2
-import VueRouter from "vue-router";
-Vue.use(VueRouter);
-const router = new VueRouter({ mode: "hash", routes });
-
-// Vue 3
-import { createRouter, createWebHashHistory } from "vue-router";
-const router = createRouter({
-  history: createWebHashHistory(),   // 或 createWebHistory()
-  routes,
-});
-```
-
-三个细节：
-
-1. `mode: "hash"` 拆成了两个函数：`createWebHashHistory()` / `createWebHistory()`；
-2. **vue-router 4 没有默认导出**，`import VueRouter from "vue-router"` 会报
-   `export 'default' was not found`（本项目 `FinshIndex/ScreenPage.vue` 就中招了）；
-3. `router.beforeEach((to, from, next) => {})` **完全不变**。
-
-### 2.5 状态管理
-
-```js
-// Vue 2: new Vuex.Store({ mutations, state, getters })
-// Vue 3: createStore({ mutations, state, getters })     ← 就换这一个词
-```
-
-`store.commit` / `store.state` / `this.$store.getters.xxx` 全部不变。
-**Vuex 4 是整个迁移里最省心的部分**（本项目 `store/store.js` 只改了两行）。
-
-### 2.6 生命周期改名（本项目 26 处）
-
-| Vue 2 | Vue 3 |
-|---|---|
-| `beforeDestroy` | `beforeUnmount` |
-| `destroyed` | `unmounted` |
-| 其余（created/mounted/updated…） | 不变 |
-
-```js
-// 改前
-beforeDestroy() { clearInterval(this.timer); }
-// 改后
-beforeUnmount() { clearInterval(this.timer); }
-```
-
-### 2.7 具名插槽（本项目 3 处 el-dialog）
-
-```html
-<!-- Vue 2：靠 slot 属性 -->
-<div slot="footer" class="dialog-footer">
-  <el-button>取消</el-button>
-</div>
-
-<!-- Vue 3：靠 <template #名字> -->
-<template #footer>
-  <div class="dialog-footer">
-    <el-button>取消</el-button>
-  </div>
-</template>
-```
-
-**为什么必须改**：`slot="xxx"` 在 Vue 3 里只是一个普通的 HTML 属性，会被当作 attribute 丢到 DOM 上，
-插槽根本不生效（弹窗的按钮会跑到 body 里）。
-
-### 2.8 `.sync` → `v-model`（本项目 3 处）
+**② 具名插槽（第 8 条）**
 
 ```html
 <!-- Vue 2 -->
-<el-dialog :visible.sync="dialogFormVisible">
-<!-- Vue 3（element-plus 用 v-model 控制显隐） -->
-<el-dialog v-model="dialogFormVisible">
+<div slot="footer" class="dialog-footer"><el-button>取消</el-button></div>
+
+<!-- Vue 3 -->
+<template #footer>
+  <div class="dialog-footer"><el-button>取消</el-button></div>
+</template>
 ```
 
-通用规则：`Vue 2 的 :foo.sync="x"` ≈ `Vue 3 的 v-model:foo="x"`。
+> 必须改的原因：Vue 3 里 `slot="footer"` 只是一个普通 HTML attribute，插槽不生效，弹窗按钮会跑到 body 外面。
 
-### 2.9 `$set` 不再需要（本项目 4 处，YuganFish）
+**③ `$set` 消失（第 10 条）**
 
 ```js
-// Vue 2：对象新增 key，直接赋值不会触发更新
+// Vue 2：给对象新增 key，直接赋值不触发更新
 this.$set(this.doData, topicId, arr);
-
 // Vue 3：Proxy 能感知新增属性
 this.doData[topicId] = arr;
 ```
 
-### 2.10 组件注册与 `<component :is>`
+---
 
-Vue 3 里动态组件用 `:is` 时，传**字符串**只认全局注册的组件；局部组件要传组件对象。
-本项目没用到，但改代码时要注意。
+## 三、兼容层：3 个 Vue 2 专用库怎么处理
 
-### 2.11 多根节点（Fragment）
+这是迁移里**真正的工作量**。原则：**优先让模板零改动**。
 
-```html
-<!-- Vue 2：模板必须只有一个根元素，否则报错 -->
-<!-- Vue 3：可以这样 -->
-<template>
-  <header>...</header>
-  <main>...</main>
-</template>
+| 原依赖 | 问题 | 方案 | 代价 |
+|---|---|---|---|
+| `vue-awesome-swiper` 3 | Vue 2 插件（`Vue.use` + `$children`） | 自研 `compat/swiper.js`（约 100 行）：支持原 `:options` 写法、autoplay/loop/箭头 | 无触摸滑动、无分页点 |
+| `@jiaminghi/data-view` | 无 Vue 3 版本 | 换成社区移植版 **`@kjgl77/datav-vue3`**（组件名/props 一致） | 无（视觉完整恢复） |
+| `vue-seamless-scroll` | Vue 2 插件 | 自研 `compat/seamless-scroll.js`（约 20 行，退化成可滚动容器） | 无滚动动画 |
+
+### 3.1 兼容层的写法（关键是"对外 API 不变"）
+
+```js
+// src/compat/data-view.js
+import { BorderBox1, BorderBox8, …, Decoration5 } from "@kjgl77/datav-vue3";
+import "@kjgl77/datav-vue3/dist/style.css";
+
+// 老的驼峰 import 继续可用
+export const borderBox8 = BorderBox8;
+export const decoration5 = Decoration5;
+
+// 模板里的 <dv-border-box-8> 也继续可用
+const registry = [
+  ["dv-border-box-1", BorderBox1],
+  ["dv-border-box-8", BorderBox8],
+  // …
+];
+export default { install(app) { registry.forEach(([n, c]) => app.component(n, c)); } };
 ```
 
-**好处**：少写一层没用的 `<div>`；**代价**：`$attrs` 的自动继承行为变了（多根时不再自动透传 attribute）。
+页面里一行没改：`<dv-border-box-8>`、`import { borderBox8 }` 都照旧。
 
-### 2.12 `v-model` 的默认值变了
+### 3.2 移植版有个坑：`scroll-board` 行为不一致
 
-```html
-<!-- 组件上的 v-model -->
-<!-- Vue 2：默认 prop 名是 value，事件名是 input -->
-<!-- Vue 3：默认 prop 名是 modelValue，事件名是 update:modelValue -->
-```
+`@kjgl77/datav-vue3` 的滚动表默认行高会撑满容器、表头错位。
+所以**边框用移植版，滚动表自己写**（`compat/data-view.js` 里的 `ScrollBoard` 约 100 行），
+按原库的配置字段实现：`header / data / rowHeight / rowNum / oddRowBGC / headerBGC / waitTime`。
 
-本项目 `v-model` 全用在 element 组件上，所以没受影响；**自己写组件时要注意**。
+> 教训：**不要为了"少写代码"而忍受行为不一致的库**。视觉组件可以换，交互组件要可控。
 
 ---
 
-## 三、本课重点案例：`markRaw` —— Proxy 咬人的地方
+## 四、`markRaw`：Proxy 咬人的地方（本课重点）
 
-### 3.1 现象
+### 4.1 现象
 
-`/#/fish` 页面（水产大屏）迁移后报：
+迁移后 `/#/fish` 的图表直接崩：
 
 ```
 Uncaught TypeError: Cannot read properties of undefined (reading 'type')
     at LineView.render (echarts/lib/chart/line/LineView.js)
 ```
 
-页面其它部分正常，只有图表崩。
-
-### 3.2 根因
+### 4.2 根因
 
 ```js
 data() {
-  return { myChart: null };     // ← 它进了响应式系统
+  return { myChart: null };        // ← 进了响应式系统
 },
 methods: {
   initChart() {
-    if (this.myChart === null) {
-      this.myChart = this.$echarts.init(this.$refs.curve, "chalk");   // ← 实例被 Proxy 包住
-    }
-    return this.myChart;
+    this.myChart = this.$echarts.init(this.$refs.curve, "chalk");   // ← 实例被 Proxy 包住
   },
 }
 ```
 
-Vue 3 判断"要不要包 Proxy"用的是 `Object.prototype.toString` 的结果。
-ECharts 实例是 `new ECharts(...)` 出来的 class 实例，`toString()` 依然是 `"[object Object]"` →
-**Vue 3 把它当普通对象代理了**。
+Vue 3 判断"要不要包 Proxy"用 `Object.prototype.toString` 的结果。
+ECharts 实例是 `new ECharts(...)` 出来的 **class 实例**，`toString()` 仍是 `"[object Object]"` → **被当成普通对象代理了**。
 
-一旦被代理，ECharts 内部访问 `this._model`、`this._chartsViews` 之类的私有字段时，
-拿到的都是代理层，`instanceof` / 内部缓存的对应关系全乱 → 渲染时读到 `undefined.type`。
+一旦被代理，ECharts 内部访问 `this._model`、`this._chartsViews` 等私有字段拿到的是代理层，
+`instanceof` 和内部缓存全乱 → 渲染时读到 `undefined.type`。
 
-**Vue 2 为什么没事**：`defineProperty` 只处理**声明时就存在**的属性，ECharts 的私有字段是运行期才加的，
-Vue 2 根本不会去碰它。这就是"同样的代码，换个版本就炸"的典型原因。
+**Vue 2 为什么不炸**：`defineProperty` 只处理**声明时就存在**的属性，
+ECharts 的私有字段是运行期才加的，Vue 2 根本不会碰。
 
-### 3.3 修法
+### 4.3 修法
 
 ```js
-import { markRaw } from "vue";   // ★
+import { markRaw } from "vue";
 
-initChart() {
-  if (this.myChart === null) {
-    this.myChart = markRaw(this.$echarts.init(this.$refs.curve, "chalk"));
-    //             ^^^^^^^^ 告诉 Vue：这个对象不要代理
-  }
-  return this.myChart;
-}
+this.myChart = markRaw(this.$echarts.init(this.$refs.curve, "chalk"));
+//             ^^^^^^^^ 告诉 Vue：这个对象不要代理
 ```
 
-本项目 29 个图表组件全部加了 `markRaw`，一次性解决。
+本项目 **29 个图表组件**全部加了；Three.js 的 `scene/camera/renderer` 也加了。
 
-### 3.4 通用规则（记这一条就够）
+### 4.4 通用规则（记这一条就够）
 
-> **凡是"第三方实例"（ECharts、Three.js、地图、播放器、编辑器），放进 `data` 前一律 `markRaw`。**
+> **凡是"第三方实例"（ECharts / Three.js / 地图 / 播放器 / 编辑器），放进 `data` 前一律 `markRaw`。**
 
-同类还要注意：
-- 大数组/大对象只读展示 → `shallowRef` / `shallowReactive`（只代理第一层，性能好）；
-- 定时器 id、DOM 引用不需要响应式 → 可以不放进 `data`，放在 `this` 之外的模块变量，或用 `markRaw`。
+### 4.5 反例：为什么首页卡片不需要 `markRaw`
+
+```js
+// 卡片里：局部变量，没进 data() → 不会被代理
+let myChart = echarts.init(this.$refs.echartInfo);
+```
+
+> **问题不在"用了 ECharts"，而在"实例进没进响应式系统"。**
 
 ---
 
-## 四、把 `TemCurve.vue` 改写成组合式 API（进阶示范）
+## 五、迁移中修的 4 个真实缺陷
 
-本项目迁移时**没有**改写成组合式，但你应该知道怎么写。下面是同一个组件的两种写法。
+| # | 缺陷 | 根因 | 修法 |
+|---|---|---|---|
+| 1 | 导出接口**从不带 token** | `config.url == "…/api/v1/export"` 全等比较，实际请求是 `…/allMsg/export` | 后缀匹配 + 空值判断 |
+| 2 | 鱼塘页图表**崩溃** | ECharts 实例被 Proxy 代理 | `markRaw`（29 个组件） |
+| 3 | **3D 场景不显示** | 兼容层用内联 `height:100%`，覆盖了页面 `.box-left-top{height:150px}`，把 3D 容器挤出可视区 | 尺寸改由 class 控制（换 datav-vue3 后彻底解决） |
+| 4 | mqtt **构建失败** | webpack 5 不再 polyfill `url`/`buffer` | 改用 `mqtt/dist/mqtt.min.js` |
 
-### 4.1 现在（选项式，Vue 3 也能用）
+> 第 3 个最值得讲：我一开始误判为"响应式代理"，最后靠**给 canvas 强制红色清屏**才确认是 CSS 层叠问题。
 
-```vue
-<script>
-import { markRaw } from "vue";
-export default {
-  props: { cAirTem: Array, cSoilTem: Array, cTemTime: Array },
-  data() {
-    return { myChart: null };
-  },
-  mounted() {
-    this.myChart = markRaw(this.$echarts.init(this.$refs.curve, "chalk"));
-    this.render();
-    window.addEventListener("resize", this.onResize);
-  },
-  beforeUnmount() {
-    window.removeEventListener("resize", this.onResize);
-    this.myChart && this.myChart.dispose();
-  },
-  methods: {
-    onResize() { this.myChart && this.myChart.resize(); },
-    render() { this.myChart.setOption({ /* ... */ }); },
-  },
-};
-</script>
-```
+---
 
-### 4.2 组合式写法（`<script setup>`）
+## 六、组合式 API 长什么样（可选进阶）
+
+本项目迁移时**没有**改写成组合式，但你应该知道怎么写。同一个图表组件：
 
 ```vue
-<template>
-  <div class="border"><div class="chart-curve" ref="curveRef"></div></div>
-</template>
-
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch, markRaw } from "vue";
-import { useEcharts } from "@/composables/useEcharts";   // 见下
+import { ref, onMounted, onBeforeUnmount, watch } from "vue";
+import { useEcharts } from "@/composables/useEcharts";
 
 const props = defineProps({
   cAirTem: { type: Array, default: () => [] },
-  cSoilTem: { type: Array, default: () => [] },
   cTemTime: { type: Array, default: () => [] },
 });
 
@@ -346,87 +246,85 @@ const { chart } = useEcharts(curveRef, "chalk");
 function render() {
   chart.value.setOption({
     xAxis: { type: "category", data: [...props.cTemTime].slice(0, 10).reverse() },
-    series: [
-      { type: "line", data: [...props.cAirTem].slice(0, 10).reverse() },
-    ],
+    series: [{ type: "line", data: [...props.cAirTem].slice(0, 10).reverse() }],
   });
 }
 
 onMounted(render);
-watch(() => [props.cAirTem, props.cSoilTem], render);
+watch(() => props.cAirTem, render);   // 数据变了才重绘
 </script>
 ```
 
-### 4.3 抽出来的 `useEcharts`（可复用，这是组合式最大的好处）
+抽出来的 `useEcharts`（20 行）顺手修掉了原项目的老问题：
 
 ```js
-// src/composables/useEcharts.js
-import { ref, onMounted, onBeforeUnmount, markRaw } from "vue";
-import * as echarts from "echarts";
-
 export function useEcharts(elRef, theme = "chalk") {
   const chart = ref(null);
   let onResize = null;
 
   onMounted(() => {
-    chart.value = markRaw(echarts.init(elRef.value, theme));   // ★ 必须 markRaw
+    chart.value = markRaw(echarts.init(elRef.value, theme));   // ★ markRaw
     onResize = () => chart.value && chart.value.resize();
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", onResize);               // 只加一次
   });
 
   onBeforeUnmount(() => {
-    window.removeEventListener("resize", onResize);
-    if (chart.value) {
-      chart.value.dispose();
-      chart.value = null;
-    }
+    window.removeEventListener("resize", onResize);            // 记得移除
+    chart.value && chart.value.dispose();
   });
 
   return { chart };
 }
 ```
 
-> 这段代码顺手修掉了本项目的一个老问题：**每个组件每秒 `addEventListener("resize")` 且从不移除**（第 06 课会讲）。
+> 对比原版：每个组件**每秒** `addEventListener("resize")` 一次且从不移除 —— 开 10 分钟就有 600 个监听器。
 
 ---
 
-## 五、迁移检查清单（照着搜就行）
+## 七、迁移检查清单（照着全局搜）
 
-| 搜索关键词 | 说明 | 处理 |
-|---|---|---|
-| `Vue.prototype` | 全局属性 | → `app.config.globalProperties` |
-| `Vue.use(` | 插件/组件注册 | 插件→`app.use`；组件→`app.component` |
-| `new VueRouter` | 路由构造 | → `createRouter` + `createWebHashHistory` |
-| `mode: "hash"` | 路由模式 | 已并入 history 参数 |
-| `new Vuex.Store` | 状态 | → `createStore` |
-| `beforeDestroy` | 生命周期 | → `beforeUnmount` |
-| `destroyed` | 生命周期 | → `unmounted` |
-| `slot="` | 具名插槽 | → `<template #name>` |
-| `.sync` | 双向绑定 | → `v-model:prop` |
-| `$set(` / `$delete` | 响应式补丁 | 直接赋值 / `delete` |
-| `$on(` / `$off(` / `$once` | 事件总线 | 换成 mitt / provide-inject |
-| `$children` | 父子链 | 换 ref |
-| `filters:` | 过滤器 | 换成 computed / 方法 |
-| `this.myChart = .*echarts.init` | 图表实例 | 加 `markRaw` |
-| `import Vue from "vue"` | 默认导出 | Vue 3 没有默认导出，删掉 |
+| 搜索关键词 | 处理 |
+|---|---|
+| `Vue.prototype` | → `app.config.globalProperties` |
+| `Vue.use(` | 插件 → `app.use`；组件 → `app.component` |
+| `new VueRouter` / `mode: "hash"` | → `createRouter` + `createWebHashHistory` |
+| `new Vuex.Store` | → `createStore` |
+| `beforeDestroy` / `destroyed` | → `beforeUnmount` / `unmounted` |
+| `slot="` | → `<template #name>` |
+| `.sync` | → `v-model:prop` |
+| `$set(` / `$delete(` | 直接赋值 / `delete` |
+| `$on(` / `$off(` / `$once` | 事件总线换 mitt |
+| `$children` | 换 `ref` |
+| `filters:` | 换 computed / 方法 |
+| `this.myChart = .*echarts.init` | 加 `markRaw` |
+| `import Vue from "vue"` | 删掉（Vue 3 无默认导出） |
 
 ---
 
-## 六、自测题
+## 八、自测
 
-1. `Vue.prototype.$get` 在 Vue 3 里对应什么？模板里的 `this.$get` 要不要改？
-2. 为什么 `import VueRouter from "vue-router"` 在 Vue 3 里会报错？
+1. `Vue.prototype.$get` 在 Vue 3 里对应什么？模板里的 `this.$get` 要改吗？
+2. 为什么 `import VueRouter from "vue-router"` 会报错？
 3. `beforeDestroy` 改成什么？`beforeCreate` 要改吗？
-4. `:visible.sync="x"` 在 Vue 3 里怎么写？换成自定义组件又该怎么写？
-5. 为什么 ECharts 实例放进 `data` 会导致崩溃？举出三个同样需要 `markRaw` 的库。
-6. Vue 3 里还需要 `$set` 吗？为什么？
+4. `:visible.sync="x"` 在 Vue 3 里怎么写？自定义组件呢？
+5. 为什么 ECharts 实例放进 `data` 会崩？再举三个同样需要 `markRaw` 的库。
+6. Vue 3 还需要 `$set` 吗？为什么？
 
-### 答案
+<details><summary>答案</summary>
 
-1. `app.config.globalProperties.$get`；模板里不用改，`this.$get` 照旧能用。
-2. vue-router 4 只提供具名导出（`createRouter` 等），没有 `export default`。
-3. `beforeUnmount`；`beforeCreate` 不变（Vue 3 里仍然存在，只是组合式里改用 `setup`）。
-4. element-plus 的 `el-dialog` 用 `v-model="x"`；自定义组件用 `v-model:visible="x"`。
-5. Vue 3 用 Proxy 动态代理对象，class 实例也会被包住，导致库内部私有字段访问异常。
-   同类：Three.js（scene/renderer）、地图（高德/百度实例）、视频播放器（EZUIKit/Video.js）、富文本编辑器。
-6. 不需要。Proxy 能感知新增/删除属性，直接赋值即可。
+1. `app.config.globalProperties.$get`；模板里不用改。
+2. vue-router 4 只有具名导出，没有 `export default`。
+3. `beforeUnmount`；`beforeCreate` 不变（组合式里改用 `setup`）。
+4. `el-dialog` 用 `v-model="x"`；自定义组件用 `v-model:visible="x"`。
+5. Vue 3 用 Proxy 动态代理，class 实例也会被包住，库内部私有字段访问异常。
+   同类：Three.js、地图实例、视频播放器（EZUIKit）、富文本编辑器。
+6. 不需要，Proxy 能感知新增/删除属性。
+
+</details>
+
+---
+
+## 九、下一课
+
+**第 05 课 · 数据清洗与轮询**：一条脏数据（字符串/空串/null/超范围值）怎么变成页面上的数字；
+`updateTime()` 每次刷新都新建定时器的叠加 bug；风向 0~7 编码到角度/中文的映射设计。

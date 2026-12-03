@@ -2,18 +2,14 @@
   <SiteCard v-bind="config" />
 </template>
 
-<script>
+<script setup>
 import SiteCard from "./SiteCard.vue";
 import mapData from "../assets/js/shanggao.json";
 import img1 from "../assets/images/farm-min.webp";
 import img2 from "../assets/images/farm2-min.webp";
 
-export default {
-  name: "SiteCard_shanggao",
-  components: { SiteCard },
-  data() {
-    return {
-      config: {
+// 组合式：配置对象不需要放进 data()，直接在 setup 作用域里定义即可
+const config = {
         title: "上高水稻",
         to: "/shanggao",
         mapKey: "shanggao",
@@ -26,8 +22,5 @@ export default {
         "上高水稻的优良品质和高产量，让您享受到更加健康、美味的饮食，是您选择稻谷的不二之选。",
         ],
         images: [img1, img2],
-      },
-    };
-  },
-};
+      };
 </script>

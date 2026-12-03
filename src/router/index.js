@@ -101,13 +101,14 @@ const routes = [
     component: () => import("../views/Mjy/ScreenPage.vue"),
   },
 ];
-
+  
 // Vue 2: new VueRouter({ mode: "hash", routes })
 // Vue 3: createRouter + createWebHashHistory
 const router = createRouter({
   history: createWebHashHistory(),
   routes,
 });
+
 
 router.beforeEach((to, from, next) => {
   if (to.matched.length === 0) {

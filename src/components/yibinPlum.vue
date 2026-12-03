@@ -2,18 +2,14 @@
   <SiteCard v-bind="config" />
 </template>
 
-<script>
+<script setup>
 import SiteCard from "./SiteCard.vue";
 import mapData from "../assets/js/yibin.json";
 import img1 from "../assets/images/lizi-min.webp";
 import img2 from "../assets/images/lizi3-min.webp";
 
-export default {
-  name: "SiteCard_yibinPlum",
-  components: { SiteCard },
-  data() {
-    return {
-      config: {
+// 组合式：配置对象不需要放进 data()，直接在 setup 作用域里定义即可
+const config = {
         title: "宜宾红脆李",
         to: "/pingshan",
         mapKey: "yibin",
@@ -26,8 +22,5 @@ export default {
         "李子中抗氧化剂含量高的惊人，堪称是抗衰老、防疾病的“超级水果”。",
         ],
         images: [img1, img2],
-      },
-    };
-  },
-};
+      };
 </script>
